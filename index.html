@@ -1,388 +1,572 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DIN UNLIMITED V8</title>
+<title>DIN UNLIMITED</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root {
+  --bg:#07111f; --panel:#101f32; --text:#f4f7fb;
+  --muted:#9aabc0; --blue:#168cff; --line:#263950;
+  --green:#22c78a; --red:#ff626c;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#09111b;color:#f4f7fb;font-family:Arial,sans-serif}
-header{padding:22px;background:#101d2b;border-bottom:1px solid #26384a}
-.logo{font-size:25px;font-weight:800;color:#28d5a0}
-header p{color:#9fb2c4;margin:6px 0 0}
-main{max-width:750px;margin:auto;padding:18px}
-.card{background:#122235;border:1px solid #294056;border-radius:15px;padding:17px;margin-bottom:15px}
-h2{font-size:19px;margin-top:0}
-input,button{width:100%;padding:13px;border-radius:9px;margin:6px 0;font-size:15px}
-input{background:#091522;border:1px solid #34495e;color:white}
-button{background:#19b98d;color:#061b17;font-weight:bold;border:0;cursor:pointer}
-button.secondary{background:#294056;color:white}
-button.danger{background:#a63b48;color:white}
-nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
-nav button{width:auto;flex:1;min-width:90px;font-size:13px}
-.small{color:#a7bacb;font-size:13px;line-height:1.5}
-.status{color:#28d5a0;font-weight:bold}
-.item{padding:12px 0;border-bottom:1px solid #34495e;overflow-wrap:anywhere}
-.hidden{display:none!important}
-#message{padding:10px;color:#28d5a0;white-space:pre-wrap}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:20px;background:#0b1b2e;
+  border-bottom:1px solid var(--line);
+}
+.logo {font-size:23px;font-weight:bold;color:#48aaff}
+.logo span {color:white}
+header small {display:block;color:var(--muted);margin-top:5px}
+main {max-width:850px;margin:auto;padding:16px}
+.card {
+  background:var(--panel);padding:18px;border-radius:15px;
+  border:1px solid var(--line);margin-bottom:15px;
+}
+h2 {font-size:19px;margin-top:0}
+h3 {font-size:16px}
+input,button,select {
+  width:100%;padding:13px;border-radius:9px;
+  border:1px solid var(--line);margin:7px 0;
+  font-size:15px;
+}
+input,select {background:#071525;color:white}
+button {
+  background:var(--blue);color:white;border:0;
+  font-weight:bold;cursor:pointer;
+}
+button.secondary {background:#263950}
+button.danger {background:#a93645}
+button:disabled {opacity:.5}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat {
+  background:#0a192b;padding:15px;border-radius:10px;
+}
+.stat strong {font-size:22px;display:block;margin-top:8px}
+.muted {color:var(--muted);font-size:13px}
+.status {padding:10px;border-radius:8px;margin:10px 0}
+.error {background:#48202a;color:#ffc2c7}
+.success {background:#123e32;color:#a7ffda}
+.hidden {display:none!important}
+.item {
+  padding:12px;background:#0a192b;border-radius:9px;
+  margin:8px 0;overflow-wrap:anywhere;
+}
+nav {
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:7px;margin-bottom:15px;
+}
+nav button {font-size:12px;padding:12px 5px}
+footer {text-align:center;color:var(--muted);padding:20px;font-size:12px}
+@media(max-width:450px) {
+  .grid {grid-template-columns:1fr 1fr}
+  main {padding:11px}
+}
 </style>
 </head>
 <body>
 
 <header>
- <div class="logo">DIN UNLIMITED</div>
- <p>Connect Beyond Limits | V8</p>
+  <div class="logo">DIN <span>UNLIMITED</span></div>
+  <small>Connecting possibilities.</small>
 </header>
 
 <main>
-<div id="message"></div>
+<div id="message" class="hidden"></div>
 
-<section id="auth">
- <div class="card">
-  <h2>Welcome to DIN UNLIMITED</h2>
-  <p class="small">Register or login to your account.</p>
-  <input id="name" placeholder="Full name (registration)">
-  <input id="email" type="email" placeholder="Email address">
-  <input id="password" type="password" placeholder="Password">
-  <button onclick="register()">Create Account</button>
-  <button class="secondary" onclick="login()">Login</button>
-  <p class="small">Email confirmation may be required.</p>
- </div>
+<!-- AUTHENTICATION -->
+<section id="authScreen" class="card">
+  <h2 id="authTitle">Welcome to DIN UNLIMITED</h2>
+  <p class="muted">Sign in or create your account.</p>
+
+  <div id="loginFields">
+    <input id="email" type="email" placeholder="Email address"
+      autocomplete="email">
+    <input id="password" type="password" placeholder="Password"
+      autocomplete="current-password">
+
+    <button id="loginBtn" onclick="login()">Login</button>
+    <button class="secondary" onclick="signup()">Create Account</button>
+    <button class="secondary" onclick="forgotPassword()">Forgot Password?</button>
+  </div>
+
+  <div id="resetFields" class="hidden">
+    <p>Choose a new password for your account.</p>
+    <input id="newPassword" type="password"
+      placeholder="New password (minimum 8 characters)">
+    <input id="confirmPassword" type="password"
+      placeholder="Confirm new password">
+    <button onclick="updateNewPassword()">Update Password</button>
+  </div>
 </section>
 
-<section id="application" class="hidden">
+<!-- APPLICATION -->
+<section id="appScreen" class="hidden">
+  <div class="card">
+    <div class="grid">
+      <div class="stat">
+        <span class="muted">Account</span>
+        <strong style="font-size:14px" id="userEmail">-</strong>
+      </div>
+      <div class="stat">
+        <span class="muted">Service</span>
+        <strong style="font-size:16px">DEMO</strong>
+      </div>
+    </div>
+    <button class="danger" onclick="logout()">Logout</button>
+  </div>
 
- <div class="card">
-  <h2>My DIN Dashboard</h2>
-  <div id="welcome"></div>
-  <p class="small">Software prototype. No real cellular network or internet service is connected.</p>
-  <button class="secondary" onclick="logout()">Logout</button>
- </div>
+  <nav>
+    <button onclick="showPage('home')">Home</button>
+    <button onclick="showPage('sims')">Virtual SIM</button>
+    <button onclick="showPage('plans')">Plans</button>
+    <button onclick="showPage('subscriptions')">Subscriptions</button>
+    <button onclick="showPage('wifi')">Wi-Fi</button>
+    <button onclick="showPage('usage')">Usage</button>
+  </nav>
 
- <nav>
-  <button onclick="page('home')">Home</button>
-  <button onclick="page('sim')">Virtual SIM</button>
-  <button onclick="page('plans')">Plans</button>
-  <button onclick="page('wifi')">Wi-Fi</button>
-  <button onclick="page('account')">Account</button>
- </nav>
+  <section id="homePage" class="page">
+    <div class="card">
+      <h2>Welcome to DIN UNLIMITED</h2>
+      <p class="muted">Your account dashboard.</p>
+      <div class="grid">
+        <div class="stat">
+          <span class="muted">Virtual SIMs</span>
+          <strong id="simCount">0</strong>
+        </div>
+        <div class="stat">
+          <span class="muted">Subscriptions</span>
+          <strong id="subCount">0</strong>
+        </div>
+      </div>
+      <button onclick="refreshAll()">Refresh Dashboard</button>
+    </div>
+  </section>
 
- <section id="home" class="screen">
-  <div class="card">
-   <h2>Network Dashboard</h2>
-   <p>Service: <span class="status">Software Demo</span></p>
-   <p>Virtual SIM profiles: <b id="simCount">0</b></p>
-   <p>Subscriptions: <b id="subCount">0</b></p>
-   <button onclick="refresh()">Refresh Dashboard</button>
-  </div>
-  <div class="card">
-   <h2>DIN MINI 30</h2>
-   <p>₹30 | 30 days</p>
-   <p class="small">Demo plan only. No payment or actual internet service.</p>
-  </div>
- </section>
+  <section id="simsPage" class="page hidden">
+    <div class="card">
+      <h2>Virtual SIM Management</h2>
+      <p class="muted">Software-only SIM profile demonstration.
+      This does not create a real SIM or mobile network connection.</p>
+      <input id="simName" placeholder="Profile name">
+      <button onclick="createSim()">Create Virtual SIM</button>
+      <div id="simList"></div>
+    </div>
+  </section>
 
- <section id="sim" class="screen hidden">
-  <div class="card">
-   <h2>Virtual SIM Management</h2>
-   <p class="small">Software-only virtual SIM profiles.</p>
-   <button onclick="createSIM()">+ Create Virtual SIM</button>
-   <div id="simList">Loading...</div>
-  </div>
- </section>
+  <section id="plansPage" class="page hidden">
+    <div class="card">
+      <h2>Available Plans</h2>
+      <div class="item">
+        <h3>DIN MINI 30</h3>
+        <strong>₹30 / 30 days</strong>
+        <p class="muted">Demonstration subscription only.
+        No real internet data or payment is provided.</p>
+        <button onclick="activateDemo()">Activate Demo Plan</button>
+      </div>
+      <button class="secondary" onclick="loadPlans()">Refresh Plans</button>
+      <div id="planList"></div>
+    </div>
+  </section>
 
- <section id="plans" class="screen hidden">
-  <div class="card">
-   <h2>DIN MINI 30</h2>
-   <p>Demo price: ₹30</p>
-   <p>Validity: 30 days</p>
-   <p class="small">Software simulation. Not a real recharge offer.</p>
-   <button onclick="activateDemo()">Activate Demo Plan</button>
-   <div id="rechargeStatus" class="small"></div>
-  </div>
-  <div class="card">
-   <h2>Available Plans</h2>
-   <div id="planList">Loading plans...</div>
-  </div>
-  <div class="card">
-   <h2>Subscription History</h2>
-   <div id="subscriptionList">Loading...</div>
-  </div>
- </section>
+  <section id="subscriptionsPage" class="page hidden">
+    <div class="card">
+      <h2>Subscription History</h2>
+      <button onclick="loadSubscriptions()">Refresh</button>
+      <div id="subscriptionList"></div>
+    </div>
+  </section>
 
- <section id="wifi" class="screen hidden">
-  <div class="card">
-   <h2>Wi-Fi Management</h2>
-   <p class="small">Manual Android hotspot configuration.</p>
-   <input id="wifiName" placeholder="Wi-Fi network name">
-   <button onclick="saveWifi()">Save Wi-Fi Settings</button>
-   <div id="wifiStatus" class="small"></div>
-   <button class="secondary" onclick="checkWifi()">Check Settings</button>
-  </div>
- </section>
+  <section id="wifiPage" class="page hidden">
+    <div class="card">
+      <h2>Wi-Fi Settings</h2>
+      <p class="muted">Save your own home Wi-Fi notes.
+      This page cannot control your Android hotspot or router.</p>
+      <input id="wifiName" placeholder="Wi-Fi network name">
+      <input id="wifiNote" placeholder="Connection notes (optional)">
+      <button onclick="saveWifi()">Save Settings</button>
+      <button class="secondary" onclick="loadWifi()">Load Settings</button>
+    </div>
+  </section>
 
- <section id="account" class="screen hidden">
-  <div class="card">
-   <h2>My Account</h2>
-   <div id="profile"></div>
-  </div>
-  <div class="card">
-   <h2>Simulated Data Usage</h2>
-   <div id="usageList">Loading...</div>
-  </div>
- </section>
+  <section id="usagePage" class="page hidden">
+    <div class="card">
+      <h2>Usage Monitoring</h2>
+      <p class="muted">Usage records from the demonstration database.</p>
+      <button onclick="loadUsage()">Refresh Usage</button>
+      <div id="usageList"></div>
+    </div>
+  </section>
 </section>
 </main>
 
+<footer>
+DIN UNLIMITED · Independent software demonstration
+</footer>
+
 <script>
-// SUPABASE CONFIGURATION
-const SUPABASE_URL="https://eunnpsrlykbpnavauuyv.supabase.co";
-const SUPABASE_KEY="sb_publishable_IDnM-XRahx4oN39aPl4WYw_3D6KQv-y";
-let client=null;
-let currentUser=null;
+const SUPABASE_URL =
+"https://eunnpsrlykbpnavauuyv.supabase.co";
 
-function message(t){
- document.getElementById("message").textContent=t;
+const SUPABASE_KEY =
+"sb_publishable_IDnM-XRahx4oN39aPl4WYw_3D6KQv-y"
+
+let client = null;
+let currentUser = null;
+let recoveryMode = false;
+
+function message(text,type="success") {
+  const box=document.getElementById("message");
+  box.textContent=text;
+  box.className="status "+type;
 }
 
-function escapeHTML(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function clearMessage() {
+  const box=document.getElementById("message");
+  box.textContent="";
+  box.className="hidden";
 }
 
-function init(){
- if(!window.supabase){
-  message("Supabase library unavailable. Check internet.");
-  return;
- }
- if(!SUPABASE_KEY||SUPABASE_KEY.includes("PASTE_")){
-  message("Add your Supabase Publishable key first.");
-  return;
- }
-
- client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
- client.auth.getSession().then(({data,error})=>{
-  if(error){message(error.message);return;}
-  if(data.session){
-   currentUser=data.session.user;
-   showApp();
-  }
- });
+function showAuth() {
+  document.getElementById("authScreen").classList.remove("hidden");
+  document.getElementById("appScreen").classList.add("hidden");
 }
 
-async function register(){
- if(!client){message("Configure the Publishable key first.");return;}
- const full_name=document.getElementById("name").value.trim();
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
+function showApp() {
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+  document.getElementById("userEmail").textContent=currentUser.email;
+  refreshAll();
+}
 
- if(!full_name||!email||password.length<8){
-  message("Enter your name, email and a password of at least 8 characters.");
-  return;
- }
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  document.getElementById(name+"Page").classList.remove("hidden");
+}
 
- const {data,error}=await client.auth.signUp({
-  email,password,options:{data:{full_name}}
- });
+async function login() {
+  clearMessage();
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
 
- if(error){message(error.message);return;}
+  if(!email || !password) return message("Enter email and password.","error");
 
- if(data.session){
+  const {data,error}=await client.auth.signInWithPassword({email,password});
+
+  if(error) return message(error.message,"error");
+
   currentUser=data.user;
   showApp();
- }else{
-  message("Registration submitted. Confirm your email, then login.");
- }
 }
 
-async function login(){
- if(!client){message("Configure the Publishable key first.");return;}
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
+async function signup() {
+  clearMessage();
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
 
- const {data,error}=await client.auth.signInWithPassword({email,password});
- if(error){message(error.message);return;}
- currentUser=data.user;
- showApp();
+  if(!email || password.length<8)
+    return message("Enter an email and a password of at least 8 characters.","error");
+
+  const {data,error}=await client.auth.signUp({
+    email,password,
+    options:{
+      emailRedirectTo:window.location.origin+window.location.pathname
+    }
+  });
+
+  if(error) return message(error.message,"error");
+
+  if(data.session) {
+    currentUser=data.user;
+    showApp();
+  } else {
+    message("Registration successful. Check your email to confirm your account.");
+  }
 }
 
-async function logout(){
- await client.auth.signOut();
- currentUser=null;
- document.getElementById("application").classList.add("hidden");
- document.getElementById("auth").classList.remove("hidden");
- message("Logged out.");
+async function logout() {
+  await client.auth.signOut();
+  currentUser=null;
+  recoveryMode=false;
+  document.getElementById("loginFields").classList.remove("hidden");
+  document.getElementById("resetFields").classList.add("hidden");
+  showAuth();
 }
 
-function showApp(){
- document.getElementById("auth").classList.add("hidden");
- document.getElementById("application").classList.remove("hidden");
- document.getElementById("welcome").textContent=
- "Welcome, "+(currentUser.user_metadata.full_name||currentUser.email);
- document.getElementById("profile").textContent="Email: "+currentUser.email;
- page("home");
- refresh();
+async function forgotPassword() {
+  clearMessage();
+  const email=document.getElementById("email").value.trim();
+
+  if(!email) return message("Enter your registered email first.","error");
+
+  const redirect=window.location.origin+window.location.pathname;
+
+  const {error}=await client.auth.resetPasswordForEmail(email,{
+    redirectTo:redirect
+  });
+
+  if(error) return message(error.message,"error");
+
+  message("Password reset email sent. Check your inbox.");
 }
 
-function page(name){
- document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));
- document.getElementById(name).classList.remove("hidden");
- if(name==="sim")loadSIMs();
- if(name==="plans")loadPlans();
- if(name==="wifi")loadWifi();
- if(name==="account")loadUsage();
+async function updateNewPassword() {
+  clearMessage();
+
+  const password=document.getElementById("newPassword").value;
+  const confirm=document.getElementById("confirmPassword").value;
+
+  if(password.length<8)
+    return message("Password must have at least 8 characters.","error");
+
+  if(password!==confirm)
+    return message("Passwords do not match.","error");
+
+  const {error}=await client.auth.updateUser({password});
+
+  if(error) return message(error.message,"error");
+
+  await client.auth.signOut();
+  recoveryMode=false;
+
+  document.getElementById("resetFields").classList.add("hidden");
+  document.getElementById("loginFields").classList.remove("hidden");
+  document.getElementById("authTitle").textContent="Password Updated";
+
+  message("Your password has been updated. Please log in.");
 }
 
-async function refresh(){
- if(!currentUser)return;
- await loadSIMs();
- await loadSubscriptions();
+async function activateDemo() {
+  clearMessage();
+
+  const {data,error}=await client.rpc(
+    "activate_din_demo_plan",
+    {p_plan_code:"DIN-MINI-30"}
+  );
+
+  if(error) return message(error.message,"error");
+
+  message("Demo plan activated successfully.");
+  await loadSubscriptions();
+  await refreshAll();
 }
 
-async function createSIM(){
- const number="DIN-VSIM-"+Date.now().toString().slice(-9);
- const {error}=await client.from("din_virtual_sims").insert({
-  customer_id:currentUser.id,
-  virtual_sim_number:number,
-  status:"inactive"
- });
- if(error){message(error.message);return;}
- message("Virtual SIM profile created.");
- await loadSIMs();
+async function loadPlans() {
+  const box=document.getElementById("planList");
+  box.textContent="Loading plans...";
+
+  const {data,error}=await client.from("din_plans")
+    .select("*");
+
+  if(error) {
+    box.textContent=error.message;
+    return;
+  }
+
+  box.innerHTML="";
+  (data||[]).forEach(plan=>{
+    const div=document.createElement("div");
+    div.className="item";
+    div.textContent=
+      (plan.name||plan.plan_name||plan.plan_code||"Plan")
+      +" · ₹"+(plan.price??"-")
+      +" · "+(plan.validity_days??"-")+" days";
+    box.appendChild(div);
+  });
 }
 
-async function loadSIMs(){
- const {data,error}=await client.from("din_virtual_sims")
- .select("id,virtual_sim_number,status,created_at")
- .eq("customer_id",currentUser.id)
- .order("created_at",{ascending:false});
+async function loadSubscriptions() {
+  const box=document.getElementById("subscriptionList");
+  box.textContent="Loading...";
 
- if(error){message(error.message);return;}
- document.getElementById("simCount").textContent=data.length;
+  const {data,error}=await client.from("din_subscriptions")
+    .select("status,start_date,expiry_date,plan_id,created_at")
+    .order("created_at",{ascending:false});
 
- document.getElementById("simList").innerHTML=data.length?
- data.map(s=>`
- <div class="item">
- <b>${escapeHTML(s.virtual_sim_number)}</b>
- <p>Status: ${escapeHTML(s.status)}</p>
- <button class="secondary" onclick="toggleSIM('${s.id}','${s.status}')">
- ${s.status==="active"?"Deactivate":"Activate"} Profile
- </button>
- </div>`).join(""):"No virtual SIM profiles.";
+  if(error) {
+    box.textContent=error.message;
+    return;
+  }
+
+  box.innerHTML="";
+  (data||[]).forEach(item=>{
+    const div=document.createElement("div");
+    div.className="item";
+    div.textContent=
+      "Status: "+item.status+
+      " | Start: "+(item.start_date||"-")+
+      " | Expiry: "+(item.expiry_date||"-");
+    box.appendChild(div);
+  });
+
+  document.getElementById("subCount").textContent=(data||[]).length;
 }
 
-async function toggleSIM(id,status){
- const next=status==="active"?"inactive":"active";
- const {error}=await client.from("din_virtual_sims")
- .update({status:next}).eq("id",id)
- .eq("customer_id",currentUser.id);
- if(error){message(error.message);return;}
- message("Virtual SIM updated.");
- await loadSIMs();
+async function createSim() {
+  clearMessage();
+  const name=document.getElementById("simName").value.trim();
+
+  if(!name) return message("Enter a profile name.","error");
+
+  const {error}=await client.from("din_virtual_sims").insert({
+    customer_id:currentUser.id,
+    sim_number:"DIN-DEMO-"+Date.now(),
+    status:"active"
+  });
+
+  if(error) return message(error.message,"error");
+
+  document.getElementById("simName").value="";
+  message("Virtual SIM profile created.");
+  await loadSims();
 }
 
-async function loadPlans(){
- const {data,error}=await client.from("din_plans")
- .select("plan_code,plan_name,price,validity_days,is_demo");
- if(error){message(error.message);return;}
+async function loadSims() {
+  const box=document.getElementById("simList");
+  box.textContent="Loading...";
 
- document.getElementById("planList").innerHTML=data.length?
- data.map(p=>`
- <div class="item">
- <b>${escapeHTML(p.plan_name)}</b>
- <p>₹${p.price} | ${p.validity_days} days</p>
- <p class="small">Demo: ${p.is_demo?"Yes":"No"}</p>
- </div>`).join(""):"No plans found.";
+  const {data,error}=await client.from("din_virtual_sims")
+    .select("*")
+    .order("created_at",{ascending:false});
 
- await loadSubscriptions();
+  if(error) {
+    box.textContent=error.message;
+    return;
+  }
+
+  box.innerHTML="";
+  (data||[]).forEach(sim=>{
+    const div=document.createElement("div");
+    div.className="item";
+    div.textContent=
+      (sim.sim_number||"Virtual SIM")+
+      " · "+(sim.status||"unknown");
+    box.appendChild(div);
+  });
+
+  document.getElementById("simCount").textContent=(data||[]).length;
 }
 
-async function activateDemo(){
- const output=document.getElementById("rechargeStatus");
- output.textContent="Processing demo activation...";
+async function saveWifi() {
+  const network_name=document.getElementById("wifiName").value.trim();
+  const notes=document.getElementById("wifiNote").value.trim();
 
- const {data,error}=await client.rpc(
- "activate_din_demo_plan",
- {p_plan_code:"DIN-MINI-30"}
- );
+  if(!network_name) return message("Enter a network name.","error");
 
- if(error){
-  output.textContent="Activation failed: "+error.message;
-  return;
- }
+  const {error}=await client.from("din_wifi_settings").upsert({
+    customer_id:currentUser.id,
+    network_name,
+    notes
+  },{onConflict:"customer_id"});
 
- output.textContent="Demo plan activated! Subscription ID: "+data;
- await loadSubscriptions();
- await refresh();
+  if(error) return message(error.message,"error");
+
+  message("Wi-Fi settings saved.");
 }
 
-async function loadSubscriptions(){
- const {data,error}=await client.from("din_subscriptions")
- .select("status,start_date,expiry_date,plan_id")
- .eq("customer_id",currentUser.id)
- .order("created_at",{ascending:false});
+async function loadWifi() {
+  const {data,error}=await client.from("din_wifi_settings")
+    .select("*")
+    .eq("customer_id",currentUser.id)
+    .maybeSingle();
 
- if(error){message(error.message);return;}
- document.getElementById("subCount").textContent=data.length;
+  if(error) return message(error.message,"error");
 
- document.getElementById("subscriptionList").innerHTML=data.length?
- data.map(s=>`
- <div class="item">
- <b>Status: ${escapeHTML(s.status)}</b>
- <p class="small">Started: ${new Date(s.start_date).toLocaleDateString()}</p>
- <p class="small">Expires: ${new Date(s.expiry_date).toLocaleDateString()}</p>
- </div>`).join(""):"No subscriptions yet.";
+  if(data) {
+    document.getElementById("wifiName").value=data.network_name||"";
+    document.getElementById("wifiNote").value=data.notes||"";
+    message("Wi-Fi settings loaded.");
+  } else {
+    message("No saved Wi-Fi settings yet.");
+  }
 }
 
-async function saveWifi(){
- const network_name=document.getElementById("wifiName").value.trim();
- if(!network_name){message("Enter a network name.");return;}
+async function loadUsage() {
+  const box=document.getElementById("usageList");
+  box.textContent="Loading...";
 
- const {error}=await client.from("din_wifi_settings").upsert({
- customer_id:currentUser.id,
- network_name,
- connection_status:"manually_configured"
- },{onConflict:"customer_id"});
+  const {data,error}=await client.from("din_usage")
+    .select("*")
+    .order("created_at",{ascending:false});
 
- if(error){message(error.message);return;}
- message("Wi-Fi settings saved.");
- loadWifi();
+  if(error) {
+    box.textContent=error.message;
+    return;
+  }
+
+  box.innerHTML="";
+  (data||[]).forEach(item=>{
+    const div=document.createElement("div");
+    div.className="item";
+    div.textContent=JSON.stringify(item);
+    box.appendChild(div);
+  });
 }
 
-async function loadWifi(){
- const {data,error}=await client.from("din_wifi_settings")
- .select("network_name,connection_status")
- .eq("customer_id",currentUser.id).maybeSingle();
-
- if(error){message(error.message);return;}
- if(data){
-  document.getElementById("wifiName").value=data.network_name||"";
-  document.getElementById("wifiStatus").textContent=
-  "Saved status: "+data.connection_status;
- }
+async function refreshAll() {
+  await Promise.all([
+    loadSims(),
+    loadSubscriptions(),
+    loadPlans()
+  ]);
 }
 
-function checkWifi(){
- const name=document.getElementById("wifiName").value.trim();
- document.getElementById("wifiStatus").textContent=
- name?"Network name: "+name:"No network name entered.";
-}
+async function init() {
+  if(!window.supabase)
+    return message("Supabase library did not load. Check your internet connection.","error");
 
-async function loadUsage(){
- const {data,error}=await client.from("din_usage")
- .select("data_mb,recorded_at")
- .eq("customer_id",currentUser.id)
- .order("recorded_at",{ascending:false}).limit(30);
+  if(SUPABASE_KEY==="PASTE_YOUR_PUBLISHABLE_KEY_HERE")
+    return message("Add your Supabase Publishable Key in the JavaScript configuration.","error");
 
- if(error){message(error.message);return;}
- document.getElementById("usageList").innerHTML=data.length?
- data.map(u=>`
- <div class="item">${u.data_mb} MB
- <p class="small">${new Date(u.recorded_at).toLocaleString()}</p>
- </div>`).join(""):"No usage records yet.";
+  client=window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+      auth:{
+        detectSessionInUrl:true,
+        flowType:"implicit",
+        persistSession:true,
+        autoRefreshToken:true
+      }
+    }
+  );
+
+  client.auth.onAuthStateChange(async(event,session)=>{
+    if(event==="PASSWORD_RECOVERY") {
+      recoveryMode=true;
+      document.getElementById("authTitle").textContent="Reset Your Password";
+      document.getElementById("loginFields").classList.add("hidden");
+      document.getElementById("resetFields").classList.remove("hidden");
+      showAuth();
+      return;
+    }
+
+    if(event==="SIGNED_OUT") {
+      currentUser=null;
+      showAuth();
+      return;
+    }
+
+    if(session && !recoveryMode) {
+      currentUser=session.user;
+      showApp();
+    }
+  });
+
+  const {data,error}=await client.auth.getSession();
+
+  if(error) return message(error.message,"error");
+
+  if(data.session && !recoveryMode) {
+    currentUser=data.session.user;
+    showApp();
+  }
 }
 
 init();
