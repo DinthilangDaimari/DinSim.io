@@ -1,12 +1,404 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b3a">
+<title>DIN UNLIMITED</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 18px;
+  background: #071b3a;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: bold;
+  color: #28d9ff;
+}
+
+.subtitle {
+  color: #a9c8e8;
+  font-size: 13px;
+}
+
+.card {
+  background: #102b50;
+  border: 1px solid #214b78;
+  padding: 19px;
+  border-radius: 16px;
+  margin: 16px 0;
+}
+
+h2 {
+  font-size: 19px;
+}
+
+.price {
+  font-size: 40px;
+  font-weight: bold;
+  color: #28d9ff;
+}
+
+.status {
+  color: #28d9ff;
+  font-weight: bold;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #168bff;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+button.secondary {
+  background: #214b78;
+}
+
+button.danger {
+  background: #9b3449;
+}
+
+.sim-item {
+  background: #071b3a;
+  border: 1px solid #214b78;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+small {
+  color: #a9c8e8;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  color: #8ca9c8;
+  font-size: 12px;
+  margin: 25px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">DIN UNLIMITED</div>
+  <p class="subtitle">CONNECT WITHOUT LIMITS</p>
+</header>
+
+<div class="card">
+  <h2>Welcome to DIN</h2>
+  <p>Your personal internet service dashboard.</p>
+  <p>System: <span class="status">RUNNING</span></p>
+  <small>DIN UNLIMITED Home Lab V2</small>
+</div>
+
+<div class="card">
+  <h2>DIN MINI 30</h2>
+  <div class="price">₹30</div>
+  <p>30 Days Demo Subscription</p>
+  <small>
+    Software testing only. Unlimited usage is simulated.
+    This is not a commercial internet offer.
+  </small>
+  <button onclick="activatePlan()">
+    Activate Demo Plan
+  </button>
+</div>
+
+<div class="card">
+  <h2>My Subscription</h2>
+  <p>Status: <span id="status">Not Active</span></p>
+  <p>Plan: <span id="plan">None</span></p>
+  <p>Virtual SIM: <span id="sim">Not Created</span></p>
+  <p>Expiry: <span id="expiry">Not Available</span></p>
+</div>
+
 <div class="card">
   <h2>My DIN Virtual SIMs</h2>
-
-  <p>Create a software-only subscriber profile.</p>
-
+  <p>Create and manage software subscriber profiles.</p>
   <button onclick="createVirtualSIM()">
     + Create Virtual SIM
   </button>
-
   <div id="simList"></div>
 </div>
+
+<div class="card">
+  <h2>My Network</h2>
+  <p>Internet: Mobile Data</p>
+  <p>Wi-Fi: Not Configured</p>
+  <p>SIM: Virtual Software Profile</p>
+  <button class="secondary" onclick="checkStatus()">
+    Refresh Network Status
+  </button>
+</div>
+
+<div class="card">
+  <h2>Usage Monitor</h2>
+  <p>Demo Usage: <span id="usage">0 MB</span></p>
+  <small>
+    Simulated usage only. This does not measure
+    your actual mobile data consumption.
+  </small>
+  <button class="secondary" onclick="addUsage()">
+    Add 100 MB Demo Usage
+  </button>
+</div>
+
+<div class="card">
+  <h2>System Information</h2>
+  <p>Project: DIN UNLIMITED</p>
+  <p>Version: V2</p>
+  <p>Platform: Android Web App</p>
+  <p>Storage: Browser Local Storage</p>
+  <button class="danger" onclick="resetDemo()">
+    Reset Demo Data
+  </button>
+</div>
+
+<footer>
+  DIN UNLIMITED © 2026<br>
+  Independent Telecom Software Prototype
+</footer>
+
+<script>
+const STORAGE_KEY = "din_home_lab_v2";
+
+function getData() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(STORAGE_KEY) ||
+      '{"active":false,"usage":0,"sims":[]}'
+    );
+  } catch (error) {
+    return {
+      active: false,
+      usage: 0,
+      sims: []
+    };
+  }
+}
+
+function saveData(data) {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(data)
+  );
+}
+
+function createVirtualSIM() {
+  const data = getData();
+
+  const sim = {
+    id: "DIN-VSIM-" + Date.now(),
+    name: "DIN Subscriber " + (data.sims.length + 1),
+    status: "INACTIVE",
+    created: new Date().toISOString()
+  };
+
+  data.sims.push(sim);
+
+  saveData(data);
+  renderSIMs();
+
+  alert("DIN Virtual SIM created!");
+}
+
+function toggleSIM(id) {
+  const data = getData();
+
+  const sim = data.sims.find(
+    item => item.id === id
+  );
+
+  if (!sim) return;
+
+  if (sim.status === "ACTIVE") {
+    sim.status = "INACTIVE";
+
+    if (data.sim === sim.id) {
+      data.active = false;
+      data.sim = null;
+    }
+  } else {
+    sim.status = "ACTIVE";
+  }
+
+  saveData(data);
+  renderSIMs();
+  checkStatus();
+}
+
+function renderSIMs() {
+  const data = getData();
+  const list = document.getElementById("simList");
+
+  list.replaceChildren();
+
+  if (data.sims.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "No virtual SIM profiles created.";
+    list.appendChild(message);
+    return;
+  }
+
+  data.sims.forEach(sim => {
+    const card = document.createElement("div");
+    card.className = "sim-item";
+
+    const name = document.createElement("strong");
+    name.textContent = sim.name;
+
+    const id = document.createElement("p");
+    id.textContent = sim.id;
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + sim.status;
+
+    const button = document.createElement("button");
+    button.textContent =
+      sim.status === "ACTIVE" ? "Deactivate" : "Activate";
+
+    button.className =
+      sim.status === "ACTIVE" ? "secondary" : "";
+
+    button.onclick = () => toggleSIM(sim.id);
+
+    card.append(name, id, status, button);
+    list.appendChild(card);
+  });
+}
+
+function activatePlan() {
+  const data = getData();
+
+  const activeSIM = data.sims.find(
+    sim => sim.status === "ACTIVE"
+  );
+
+  if (!activeSIM) {
+    alert("First create and activate a virtual SIM.");
+    return;
+  }
+
+  const expiry = new Date();
+  expiry.setDate(expiry.getDate() + 30);
+
+  data.active = true;
+  data.plan = "DIN MINI 30";
+  data.sim = activeSIM.id;
+  data.expiry = expiry.toISOString();
+  data.usage = 0;
+
+  saveData(data);
+  checkStatus();
+
+  alert("DIN MINI 30 demo subscription activated!");
+}
+
+function checkStatus() {
+  const data = getData();
+
+  const activeSIM = data.sims.find(
+    sim => sim.id === data.sim &&
+           sim.status === "ACTIVE"
+  );
+
+  const active =
+    data.active &&
+    data.expiry &&
+    new Date(data.expiry) > new Date() &&
+    activeSIM;
+
+  if (data.active && !active) {
+    data.active = false;
+    saveData(data);
+  }
+
+  document.getElementById("status").textContent =
+    active ? "ACTIVE" : "NOT ACTIVE";
+
+  document.getElementById("plan").textContent =
+    active ? data.plan : "None";
+
+  document.getElementById("sim").textContent =
+    active ? data.sim : "Not Created";
+
+  document.getElementById("expiry").textContent =
+    active
+      ? new Date(data.expiry).toLocaleDateString()
+      : "Not Available";
+
+  document.getElementById("usage").textContent =
+    (data.usage || 0) + " MB";
+}
+
+function addUsage() {
+  const data = getData();
+
+  if (
+    !data.active ||
+    !data.expiry ||
+    new Date(data.expiry) <= new Date()
+  ) {
+    alert("No active demo subscription.");
+    checkStatus();
+    return;
+  }
+
+  const activeSIM = data.sims.find(
+    sim => sim.id === data.sim &&
+           sim.status === "ACTIVE"
+  );
+
+  if (!activeSIM) {
+    alert("Your virtual SIM is inactive.");
+    checkStatus();
+    return;
+  }
+
+  data.usage = (data.usage || 0) + 100;
+
+  saveData(data);
+  checkStatus();
+}
+
+function resetDemo() {
+  if (!confirm("Delete all DIN V2 demo data?")) {
+    return;
+  }
+
+  localStorage.removeItem(STORAGE_KEY);
+
+  location.reload();
+}
+
+checkStatus();
+renderSIMs();
+</script>
+
+</body>
+</html>
